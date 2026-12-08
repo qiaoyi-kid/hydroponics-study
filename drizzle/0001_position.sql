@@ -1,0 +1,1 @@
+ALTER TABLE participants ADD COLUMN position REAL NOT NULL DEFAULT 0;
