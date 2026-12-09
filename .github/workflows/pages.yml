@@ -27,7 +27,10 @@ jobs:
       - name: Check container database and HTTP service
         run: |
           docker run -d --name study-check -p 127.0.0.1:8765:8765 -e PUBLIC_ORIGIN=https://study.example.edu.cn hydroponics-study:check
-          curl --retry 12 --retry-delay 1 --retry-connrefused --fail http://127.0.0.1:8765/api/state
+          curl --retry 15 --retry-delay 1 --retry-all-errors --retry-max-time 30 --fail http://127.0.0.1:8765/api/state
+      - name: Read container startup logs
+        if: always()
+        run: docker logs study-check || true
       - name: Stop test container
         if: always()
         run: docker stop study-check || true

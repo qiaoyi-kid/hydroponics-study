@@ -93,3 +93,41 @@ test('GitHub Pages requests use bearer sessions, reject other origins, and retry
   assert.equal((await call('admin/results', undefined, '', headers)).response.status, 403);
   assert.equal((await call('state', undefined, '', {origin:'https://untrusted.example'})).response.status, 403);
 });
+
+test('Client keeps a secure session when private browsing blocks storage or randomUUID is unavailable', async () => {
+  const keys = ['location', 'sessionStorage', 'STUDY_CONFIG', 'fetch', 'crypto'];
+  const saved = Object.fromEntries(keys.map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
+  const nativeCrypto = globalThis.crypto;
+  const calls = [];
+  try {
+    Object.defineProperty(globalThis, 'location', {configurable: true, value: {
+      origin: 'https://qiaoyi-kid.github.io', pathname: '/hydroponics-study/'
+    }});
+    Object.defineProperty(globalThis, 'sessionStorage', {configurable: true, value: {
+      getItem() { throw new Error('Storage denied'); },
+      setItem() { throw new Error('Storage denied'); }
+    }});
+    Object.defineProperty(globalThis, 'STUDY_CONFIG', {configurable: true, value: {apiBase: 'https://study.example.edu.cn'}});
+    Object.defineProperty(globalThis, 'crypto', {configurable: true, value: {
+      getRandomValues: nativeCrypto.getRandomValues.bind(nativeCrypto)
+    }});
+    Object.defineProperty(globalThis, 'fetch', {configurable: true, value: async (url, options) => {
+      calls.push({url, options});
+      return new Response('{}');
+    }});
+    const client = await import('../public/client-api.js?storage-compatibility');
+    await client.apiFetch('state');
+    assert.equal(calls[0].options.headers.has('content-type'), false);
+    assert.equal(calls[0].options.headers.has('authorization'), false);
+    await client.apiFetch('assign', {method: 'POST'});
+    await client.apiFetch('state');
+    const token = calls[1].options.headers.get('authorization');
+    assert.match(token, /^Bearer [0-9a-f-]{72}$/);
+    assert.equal(calls[2].options.headers.get('authorization'), token);
+  } finally {
+    for (const key of keys) {
+      if (saved[key]) Object.defineProperty(globalThis, key, saved[key]);
+      else delete globalThis[key];
+    }
+  }
+});

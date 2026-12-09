@@ -83,4 +83,4 @@ Dockerfile 和 compose.yaml 可在有 Docker 的服务器使用。先复制 .env
 
 数据库和后台口令在 study-data 卷的 /data 中持久保存。容器升级使用同一数据卷。完整迁移前应再导出现有记录，停收时间和新网址由研究团队确定。
 
-可在项目目录运行 python test/self-hosted-smoke.py。该检查仅监听本机回环地址，验证同源资源、HTTPS 反向代理、Cookie、服务器重启后的记录保留，以及 CSV 导出。容器本身尚未构建，当前电脑没有 Docker。
+可在项目目录运行 python test/self-hosted-smoke.py。该检查仅监听本机回环地址，验证同源资源、HTTPS 反向代理、Cookie、服务器重启后的记录保留，以及 CSV 导出。容器已在 GitHub Actions 中构建，启动与 HTTP 检查由流水线执行，结果见 Actions。当前电脑没有 Docker。

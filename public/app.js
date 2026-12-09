@@ -4,7 +4,11 @@ const exit=document.querySelector('#exit');
 let activeAudio=null,objectURL=null,abandoned=false;
 const escape=value=>String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 async function api(path,body) {
-  const response=await apiFetch(path,{method:body===undefined?'GET':'POST',headers:{'Content-Type':'application/json'},body:body===undefined?undefined:JSON.stringify(body)});
+  const response=await apiFetch(path,{
+    method:body===undefined?'GET':'POST',
+    headers:body===undefined?{}:{'Content-Type':'application/json'},
+    body:body===undefined?undefined:JSON.stringify(body)
+  });
   const data=await response.json();
   if(!response.ok) throw new Error(data.error||'连接暂时中断，请稍后重试。');
   return data;
