@@ -72,3 +72,15 @@ Use case: illustration-story. Create a wide landscape banner illustration for a 
 .github/workflows/pages.yml 在 main 分支更新后构建并部署 Pages。仓库 Pages 的发布来源需要设为 GitHub Actions。构建不需要安装第三方 Node 包。公开仓库会公开研究材料和问卷，线上被试仍只通过界面进入其中一个条件。
 
 原线上分组错误源于 D1 的复合 SELECT 最多支持五项，旧查询枚举六个条件时超限。现已使用 json_each 枚举条件，并通过 test/d1-allocation.py 在限制为五项的 SQLite 中验证。可运行 python test/d1-allocation.py 重验。
+
+## 独立服务器部署，供国内采集迁移使用
+
+当前国内迁移版本已经准备代码和容器配置，尚未建立新的国内公网服务。需要实际服务器、可访问的 HTTPS 入口和现场网络验证。GitHub Pages 与境外 Sites 后端的现有链接不代表国内访问已验证。
+
+运行环境为 Node.js 24。server.mjs 同时提供页面、录音、分组、问卷、统计和 CSV 导出。public/config.js 使用空 apiBase，所有实验请求与页面使用同一网址。网页字体、插画、测试音与正式录音均由同一个服务提供。
+
+Dockerfile 和 compose.yaml 可在有 Docker 的服务器使用。先复制 .env.example 为 .env，把 STUDY_PUBLIC_ORIGIN 填成实际 HTTPS 网站入口。随后运行 docker compose up -d --build，并将 HTTPS 反向代理指向服务器本地的 127.0.0.1:8765。PUBLIC_ORIGIN 是运营者显式配置的外部网址，用于反向代理后正确校验 Origin 并签发 Secure Cookie。
+
+数据库和后台口令在 study-data 卷的 /data 中持久保存。容器升级使用同一数据卷。完整迁移前应再导出现有记录，停收时间和新网址由研究团队确定。
+
+可在项目目录运行 python test/self-hosted-smoke.py。该检查仅监听本机回环地址，验证同源资源、HTTPS 反向代理、Cookie、服务器重启后的记录保留，以及 CSV 导出。容器本身尚未构建，当前电脑没有 Docker。

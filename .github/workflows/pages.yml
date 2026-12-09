@@ -11,7 +11,28 @@ concurrency:
   group: github-pages
   cancel-in-progress: false
 jobs:
+  verify-standalone:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Verify standalone HTTPS and persistence
+        run: python3 test/self-hosted-smoke.py
+      - name: Verify production SQL compatibility
+        run: python3 test/d1-allocation.py
+      - name: Build standalone container
+        run: docker build -t hydroponics-study:check .
+      - name: Check container database and HTTP service
+        run: |
+          docker run -d --name study-check -p 127.0.0.1:8765:8765 -e PUBLIC_ORIGIN=https://study.example.edu.cn hydroponics-study:check
+          curl --retry 12 --retry-delay 1 --retry-connrefused --fail http://127.0.0.1:8765/api/state
+      - name: Stop test container
+        if: always()
+        run: docker stop study-check || true
   deploy:
+    needs: verify-standalone
     runs-on: ubuntu-latest
     environment:
       name: github-pages

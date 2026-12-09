@@ -1,0 +1,12 @@
+services:
+  study:
+    build: .
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8765:8765"
+    environment:
+      PUBLIC_ORIGIN: ${STUDY_PUBLIC_ORIGIN:?Set STUDY_PUBLIC_ORIGIN to the HTTPS website origin}
+    volumes:
+      - study-data:/data
+volumes:
+  study-data:

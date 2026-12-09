@@ -5,3 +5,4 @@ node_modules/
 dist/
 site-deploy.tar.gz
 pages-dist/
+.env
